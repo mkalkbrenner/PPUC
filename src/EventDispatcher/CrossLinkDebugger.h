@@ -9,17 +9,21 @@
 #define CROSSLINKDEBUGGER_h
 
 #include <Arduino.h>
+#include <stdio.h>
 
 #include "Event.h"
 #include "EventListener.h"
 
 class CrossLinkDebugger : public EventListener {
-public:
-    CrossLinkDebugger() {}
+ public:
+  CrossLinkDebugger();
 
-    void handleEvent(Event* event);
-    void handleEvent(ConfigEvent* event);
+  void handleEvent(Event *event);
+  void handleEvent(ConfigEvent *event);
 
+  static void debug(const char *format, ...);
+
+  static bool active;
 };
 
 #endif

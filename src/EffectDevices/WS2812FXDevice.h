@@ -13,62 +13,58 @@
 
 #include "EffectDevice.h"
 
-#define RGBW_BLACK      (uint32_t)0x00000000
-#define RGBW_PUREWHITE  (uint32_t)0xFF000000
+#define RGBW_BLACK (uint32_t)0x00000000
+#define RGBW_PUREWHITE (uint32_t)0xFF000000
 #define RGBW_ULTRAWHITE (uint32_t)0xFFFFFFFF
 
 class WS2812FXDevice : public EffectDevice {
-public:
-    WS2812FXDevice(WS2812FX* ws2812FX, int firstLED, int lastLED, int firstSegment, int lastSegment) {
-        this->ws2812FX = ws2812FX;
-        this->firstLED = firstLED;
-        this->lastLED = lastLED;
-        this->firstSegment = firstSegment;
-        this->lastSegment = lastSegment;
+ public:
+  WS2812FXDevice(WS2812FX* ws2812FX, int firstLED, int lastLED) {
+    this->ws2812FX = ws2812FX;
+    this->firstLED = firstLED;
+    this->lastLED = lastLED;
+  }
+
+  ~WS2812FXDevice() {
+    reset();
+
+    if (ws2812FX) {
+      delete ws2812FX;
     }
+  }
 
-    virtual void on();
+  virtual void on();
 
-    virtual void off();
+  virtual void off();
 
-    void reset();
+  void reset();
 
-    WS2812FX* getWS2812FX();
+  WS2812FX* getWS2812FX();
 
-    int getFirstLED();
-    int getlastLED();
-    int getNumLEDs();
+  int getFirstLED();
+  int getlastLED();
+  int getNumLEDs();
 
-    int getFirstSegment();
-    int getLastSegment();
-    int getNumSegments();
+  bool isStopped();
 
-    bool isStopped();
+  void setBrightness(byte b);
+  byte getBrightness();
 
-    void setBrightness(byte b);
-    byte getBrightness();
+  bool hasAfterGlowSupport() { return afterGlowSupport; };
 
-    void _reduceLEDs(int lastLED, int lastSegment) {
-        this->lastLED = lastLED;
-        this->lastSegment = lastSegment;
-    }
+  void show();
 
-    bool hasAfterGlowSupport() {
-        return afterGlowSupport;
-    };
+ protected:
+  WS2812FX* ws2812FX;
 
-protected:
-    WS2812FX* ws2812FX;
+  int firstLED;
+  int lastLED;
 
-    int firstLED;
-    int lastLED;
-    int firstSegment;
-    int lastSegment;
+  byte brightness = 50;
 
-    byte brightness = 64;
-
-    bool stopped = true;
-    bool afterGlowSupport = false;
+  bool stopped = true;
+  bool afterGlowSupport = false;
+  bool needsShow = false;
 };
 
 #endif

@@ -9,50 +9,58 @@
 
 #include <Arduino.h>
 
-#include "../EventDispatcher/Event.h"
-#include "../EventDispatcher/EventDispatcher.h"
+#include "../HighPowerOffAware.h"
 
 #ifndef MAX_PWM_OUTPUTS
 #define MAX_PWM_OUTPUTS 16
 #endif
 
-class PwmDevices : public EventListener {
-public:
-    //Constructor
-    PwmDevices(EventDispatcher* eD) {
-        _eventDispatcher = eD;
-        _eventDispatcher->addListener(this, EVENT_SOURCE_LIGHT);
-        _eventDispatcher->addListener(this, EVENT_SOURCE_SOLENOID);
-        _eventDispatcher->addListener(this, EVENT_SOURCE_SWITCH);
-    }
+class PwmDevices : public HighPowerOffAware {
+ public:
+  // Constructor
+  PwmDevices(EventDispatcher *eventDispatcher)
+      : HighPowerOffAware(eventDispatcher), _eventDispatcher(eventDispatcher) {
+    eventDispatcher->addListener(this, EVENT_SOURCE_LIGHT);
+    // Listening to solenoids and switches is added in HighPowerOffAware().
+  }
 
-    void registerSolenoid(byte p, byte n, byte pow, byte minPT, byte maxPT, byte hP, byte hPAT, byte fS);
-    void registerFlasher(byte p, byte n, byte pow);
-    void registerLamp(byte p, byte n, byte pow);
+  void registerSolenoid(byte p, byte n, byte pow, uint16_t minPT,
+                        uint16_t maxPT, byte hP, uint16_t hPAT, byte fS);
+  void registerFlasher(byte p, byte n, byte pow);
+  void registerLamp(byte p, byte n, byte pow);
 
-    void update();
+  void update();
+  void off();
+  void reset();
 
-    void handleEvent(Event* event);
+  void handleEvent(Event *event);
 
-    void handleEvent(ConfigEvent* event) {}
+ private:
+  int findRegisteredOutput(byte outputType, byte p, byte n) const;
 
-private:
-    unsigned long _ms;
+  uint32_t _ms;
 
-    byte port[MAX_PWM_OUTPUTS] = {0};
-    byte number[MAX_PWM_OUTPUTS] = {0};
-    byte power[MAX_PWM_OUTPUTS] = {0};
-    byte minPulseTime[MAX_PWM_OUTPUTS] = {0};
-    byte maxPulseTime[MAX_PWM_OUTPUTS] = {0};
-    byte holdPower[MAX_PWM_OUTPUTS] = {0};
-    byte holdPowerActivationTime[MAX_PWM_OUTPUTS] = {0};
-    byte fastSwitch[MAX_PWM_OUTPUTS] = {0};
-    byte type[MAX_PWM_OUTPUTS] = {0};
-    unsigned long activated[MAX_PWM_OUTPUTS] = {0};
-    bool scheduled[MAX_PWM_OUTPUTS] = {0};
-    byte last = 0;
+  byte port[MAX_PWM_OUTPUTS] = {0};
+  byte number[MAX_PWM_OUTPUTS] = {0};
+  byte power[MAX_PWM_OUTPUTS] = {0};
+  uint16_t minPulseTime[MAX_PWM_OUTPUTS] = {0};
+  uint16_t maxPulseTime[MAX_PWM_OUTPUTS] = {0};
+  byte holdPower[MAX_PWM_OUTPUTS] = {0};
+  uint16_t holdPowerActivationTime[MAX_PWM_OUTPUTS] = {0};
+  byte fastSwitch[MAX_PWM_OUTPUTS] = {0};
+  byte type[MAX_PWM_OUTPUTS] = {0};
+  uint32_t activated[MAX_PWM_OUTPUTS] = {0};
+  byte currentPower[MAX_PWM_OUTPUTS] = {0};
+  bool scheduled[MAX_PWM_OUTPUTS] = {0};
+  bool fastSwitchClosed[MAX_PWM_OUTPUTS] = {0};
+  bool fastSwitchManagedActive[MAX_PWM_OUTPUTS] = {0};
+  bool fastSwitchWaitForRelease[MAX_PWM_OUTPUTS] = {0};
+  byte last = 0;
+  EventDispatcher* _eventDispatcher = nullptr;
 
-    EventDispatcher* _eventDispatcher;
+  void updateSolenoidOrFlasher(bool targetState, byte i);
+  void handleFastSwitchEvent(bool switchClosed, byte i);
+  void deactivateOutput(byte i);
 };
 
 #endif

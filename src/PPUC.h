@@ -1,4 +1,4 @@
-/*
+/**
   PPUC.h
   Created by Markus Kalkbrenner.
 */
@@ -6,22 +6,18 @@
 #ifndef PPUC_h
 #define PPUC_h
 
+#define FIRMWARE_VERSION_MAJOR 0  // X Digits
+#define FIRMWARE_VERSION_MINOR 2  // Max 2 Digits
+#define FIRMWARE_VERSION_PATCH 0  // Max 2 Digits
+
 #include <Arduino.h>
 
-#define CONTROLLER_MEGA_ALL_INPUT      1
-#define CONTROLLER_TEENSY_OUTPUT       10
-#define CONTROLLER_TEENSY_OUTPUT_2     11
-#define CONTROLLER_NANO_PIN2DMD_OUTPUT 20
-#define CONTROLLER_16_8_1              30
+#include "PPUCPlatforms.h"
+#include "PPUCTimings.h"
 
-#define PLATFORM_WPC        1
-#define PLATFORM_DATA_EAST  2
-#define PLATFORM_SYS11      3
-#define PLATFORM_LIBPINMAME 100
+#define CONTROLLER_16_8_1 1
 
-typedef unsigned char  UINT8;
-typedef unsigned short UINT16;
-typedef unsigned int   UINT32;
+#define RS485_MODE_PIN 2
 
 #include <EffectDevices/Definitions.h>
 

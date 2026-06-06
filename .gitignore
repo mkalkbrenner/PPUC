@@ -1,4 +1,5 @@
 .idea
-.pio
 .vscode
+.pio
 .DS_Store
+*.pio.h

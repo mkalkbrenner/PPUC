@@ -11,34 +11,34 @@
 #include <Arduino.h>
 #include <WavePWM.h>
 
-#include "Effect.h"
 #include "../EffectDevices/EffectDevice.h"
 #include "../EffectDevices/WavePWMDevice.h"
+#include "Effect.h"
 
 class WavePWMEffect : public Effect {
-public:
+ public:
+  WavePWMEffect(unsigned int frequency, uint8_t maxIntensity = 255,
+                uint8_t minIntensity = 0) {
+    this->waveDuration = 1000 / frequency;
+    this->maxIntensity = maxIntensity;
+    this->minIntensity = minIntensity;
+    this->compression = 255 / (maxIntensity - minIntensity);
+  }
 
-    WavePWMEffect(unsigned int frequency, uint8_t maxIntensity = 255, uint8_t minIntensity = 0) {
-        this->waveDuration = 1000 / frequency;
-        this->maxIntensity = maxIntensity;
-        this->minIntensity = minIntensity;
-        this->compression = 255 / (maxIntensity - minIntensity);
-    }
+  virtual void setDevice(EffectDevice* effectDevice);
 
-    virtual void setDevice(EffectDevice* effectDevice);
+  virtual void start(int repeat = 0) override;
 
-    virtual void start(int repeat = 0);
+  virtual void stop() override;
 
-    virtual void stop();
+  virtual void update() = 0;
 
-    virtual void update() = 0;
-
-protected:
-    WavePWM* wavePWM;
-    unsigned int waveDuration;
-    uint8_t maxIntensity;
-    uint8_t minIntensity;
-    uint8_t compression;
+ protected:
+  WavePWM* wavePWM;
+  unsigned int waveDuration;
+  uint8_t maxIntensity;
+  uint8_t minIntensity;
+  uint8_t compression;
 };
 
 #endif

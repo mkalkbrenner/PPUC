@@ -1,58 +1,45 @@
 #include "Effect.h"
 
-Effect::Effect() {
-}
+Effect::Effect() {}
 
-void Effect::setEventDispatcher(EventDispatcher* eD) {
-    eventDispatcher = eD;
-}
+void Effect::setEventDispatcher(EventDispatcher* eD) { eventDispatcher = eD; }
 
-void Effect::setDevice(EffectDevice* effectDevice) {
-    device = effectDevice;
-}
+void Effect::setDevice(EffectDevice* effectDevice) { device = effectDevice; }
 
-void Effect::dispatch(Event* event) {
-    eventDispatcher->dispatch(event);
-}
+void Effect::dispatch(Event* event) { eventDispatcher->dispatch(event); }
 
-bool Effect::isRunning() {
-    return running;
-}
+bool Effect::isRunning() { return running; }
 
 void Effect::start(int r) {
-    //Serial.print("effect started, repeat ");
-    //Serial.println(r);
+  // Serial.print("effect started, repeat ");
+  // Serial.println(r);
 
-    running = true;
-    repeat = r;
-    stage = 0;
-    ms = 0;
-    _ms = millis();
+  running = true;
+  repeat = r;
+  stage = 0;
+  ms = 0;
+  _ms = millis();
 }
 
-void Effect::updateMillis() {
-    ms = millis() - _ms;
-}
+void Effect::updateMillis() { ms = millis() - _ms; }
 
 void Effect::resetMillis() {
-    ms = 0;
-    _ms = millis();
+  ms = 0;
+  _ms = millis();
 }
 
 void Effect::stop() {
-    if (repeat > 0) {
-        start(--repeat);
-    }
-    else if (repeat == -1) {
-        start(-1);
-    }
-    else {
-       terminate();
-    }
+  if (repeat > 0) {
+    start(--repeat);
+  } else if (repeat == -1 || repeat == -2) {
+    start(repeat);
+  } else {
+    terminate();
+  }
 }
 
 void Effect::terminate() {
-    running = false;
-    stage = 0;
-    repeat = 0;
+  running = false;
+  stage = 0;
+  repeat = 0;
 }
